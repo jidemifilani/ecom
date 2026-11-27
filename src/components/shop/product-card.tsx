@@ -1,21 +1,13 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { ImageOff } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 
 import { Badge } from '@/components/ui/feedback';
 import { formatMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
-
-/**
- * Storefront product card.
- *
- * The whole card is one link rather than several, so a tap anywhere opens the
- * product and assistive technology announces a single destination instead of
- * three competing ones.
- *
- * Image space is reserved with a fixed aspect ratio, so the grid does not
- * reflow as images load.
- */
 
 export type ProductCardItem = {
   id: string;
@@ -58,7 +50,6 @@ export const ProductImage = ({
     );
   }
 
-  // next/image cannot optimise SVG, so the seeded placeholders are served as-is.
   if (url.endsWith('.svg')) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- SVG bypasses the optimiser
@@ -83,6 +74,16 @@ export const ProductImage = ({
   );
 };
 
+const cardItemVariants = {
+  hidden: { opacity: 0, y: 24, scale: 0.97 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { type: 'spring' as const, stiffness: 260, damping: 22 },
+  },
+};
+
 export const ProductCard = ({
   product,
   locale,
@@ -92,6 +93,8 @@ export const ProductCard = ({
   locale: string;
   priority?: boolean;
 }) => {
+  const shouldReduce = useReducedMotion();
+
   const onSale =
     product.compareAtPrice !== null && product.compareAtPrice > product.basePrice;
 
@@ -102,18 +105,36 @@ export const ProductCard = ({
     : 0;
 
   return (
-    <article className="group">
+    <motion.article
+      className="group"
+      variants={cardItemVariants}
+      whileHover={
+        shouldReduce
+          ? undefined
+          : {
+              y: -6,
+              transition: { type: 'spring', stiffness: 400, damping: 22 },
+            }
+      }
+      whileTap={shouldReduce ? undefined : { scale: 0.98 }}
+    >
       <Link
         href={`/p/${product.slug}`}
         className="rounded-card border-line bg-surface hover:border-line-strong hover:shadow-raised flex h-full flex-col overflow-hidden border transition-[border-color,box-shadow] duration-200"
       >
         <div className="bg-surface-sunken relative aspect-square w-full overflow-hidden">
-          <ProductImage
-            url={product.imageUrl}
-            alt={product.imageAlt}
-            priority={priority}
-            className="transition-transform duration-300 group-hover:scale-[1.03]"
-          />
+          <motion.div
+            className="h-full w-full"
+            whileHover={shouldReduce ? undefined : { scale: 1.05 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+          >
+            <ProductImage
+              url={product.imageUrl}
+              alt={product.imageAlt}
+              priority={priority}
+              className="h-full w-full object-cover"
+            />
+          </motion.div>
 
           <div className="absolute top-2 left-2 flex flex-col gap-1">
             {onSale ? <Badge tone="danger">-{discountPercent}%</Badge> : null}
@@ -147,11 +168,18 @@ export const ProductCard = ({
           </div>
         </div>
       </Link>
-    </article>
+    </motion.article>
   );
 };
 
-/** Responsive product grid. Two columns at 320px, up to five on large screens. */
+const gridContainerVariants = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.07, delayChildren: 0.05 },
+  },
+};
+
+/** Responsive product grid with stagger entrance. */
 export const ProductGrid = ({
   products,
   locale,
@@ -159,12 +187,17 @@ export const ProductGrid = ({
   products: readonly ProductCardItem[];
   locale: string;
 }) => (
-  <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+  <motion.ul
+    className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
+    variants={gridContainerVariants}
+    initial="hidden"
+    whileInView="visible"
+    viewport={{ once: true, margin: '-60px' }}
+  >
     {products.map((product, index) => (
-      <li key={product.id}>
-        {/* The first row is above the fold, so those images load eagerly. */}
+      <motion.li key={product.id} variants={cardItemVariants}>
         <ProductCard product={product} locale={locale} priority={index < 4} />
-      </li>
+      </motion.li>
     ))}
-  </ul>
+  </motion.ul>
 );

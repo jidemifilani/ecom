@@ -6,6 +6,7 @@ import { HeroSlider } from '@/components/shop/hero-slider';
 import { ProductGrid, ProductImage } from '@/components/shop/product-card';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/feedback';
+import { FadeIn, StaggerItem, StaggerList } from '@/components/ui/motion';
 import { formatMoney } from '@/lib/money';
 import { getCategoryTree } from '@/server/catalog-service';
 import { listStorefrontProducts } from '@/server/product-service';
@@ -107,7 +108,7 @@ const HomePage = async () => {
         aria-labelledby="highlight-heading"
         className="mx-auto w-full max-w-[90rem] px-4 py-10 sm:px-6"
       >
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <FadeIn className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="highlight-heading" className="text-fg text-xl font-semibold tracking-tight">
               {highlightTitle}
@@ -125,7 +126,7 @@ const HomePage = async () => {
               <ArrowRight aria-hidden="true" />
             </Link>
           </Button>
-        </div>
+        </FadeIn>
 
         {highlight.items.length === 0 ? (
           <div className="rounded-card border-line bg-surface border">
@@ -152,9 +153,9 @@ const HomePage = async () => {
             Browse by category
           </h2>
 
-          <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-6">
+          <StaggerList className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-6">
             {topCategories.map((category) => (
-              <li key={category.slug}>
+              <StaggerItem key={category.slug}>
                 <Link
                   href={`/c/${category.slug}`}
                   className="rounded-card border-line bg-surface hover:border-line-strong hover:shadow-raised group block overflow-hidden border transition-[border-color,box-shadow]"
@@ -175,9 +176,9 @@ const HomePage = async () => {
                     </p>
                   </div>
                 </Link>
-              </li>
+              </StaggerItem>
             ))}
-          </ul>
+          </StaggerList>
         </section>
       ) : null}
 
@@ -190,7 +191,7 @@ const HomePage = async () => {
           Why shop with us
         </h2>
 
-        <ul className="grid gap-4 sm:grid-cols-3">
+        <StaggerList className="grid gap-4 sm:grid-cols-3">
           {[
             {
               icon: PackageCheck,
@@ -211,7 +212,7 @@ const HomePage = async () => {
               body: 'Your details are validated and stored safely, never shared.',
             },
           ].map((promise) => (
-            <li
+            <StaggerItem
               key={promise.title}
               className="rounded-card border-line bg-surface flex gap-3 border p-5"
             >
@@ -225,9 +226,9 @@ const HomePage = async () => {
                 <h3 className="text-fg text-sm font-semibold">{promise.title}</h3>
                 <p className="text-fg-muted mt-1 text-sm leading-relaxed">{promise.body}</p>
               </div>
-            </li>
+            </StaggerItem>
           ))}
-        </ul>
+        </StaggerList>
       </section>
     </>
   );

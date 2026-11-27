@@ -4,6 +4,7 @@ import { Menu, Search, ShoppingBag, ShoppingCart, User, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 
 import { useSyncedState } from '@/hooks/use-synced-state';
 
@@ -39,6 +40,7 @@ export const ShopHeader = ({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const shouldReduce = useReducedMotion();
 
   // The server-rendered count wins whenever the page re-renders.
   const [cartCount, setCartCount] = useSyncedState(
@@ -215,14 +217,21 @@ export const ShopHeader = ({
                 }
               >
                 <ShoppingCart className="size-4" aria-hidden="true" />
-                {cartCount > 0 ? (
-                  <span
-                    aria-hidden="true"
-                    className="bg-accent text-on-accent absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full px-1 text-[10px] leading-4 font-semibold"
-                  >
-                    {cartCount > 9 ? '9+' : cartCount}
-                  </span>
-                ) : null}
+                <AnimatePresence>
+                  {cartCount > 0 ? (
+                    <motion.span
+                      key={cartCount}
+                      aria-hidden="true"
+                      initial={shouldReduce ? false : { scale: 0.4, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      exit={shouldReduce ? undefined : { scale: 0.4, opacity: 0 }}
+                      transition={{ type: 'spring', stiffness: 500, damping: 22 }}
+                      className="bg-accent text-on-accent absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full px-1 text-[10px] leading-4 font-semibold"
+                    >
+                      {cartCount > 9 ? '9+' : cartCount}
+                    </motion.span>
+                  ) : null}
+                </AnimatePresence>
               </Link>
             </Button>
           </div>
