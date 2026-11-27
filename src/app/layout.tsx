@@ -59,7 +59,7 @@ const RootLayout = async ({ children }: { children: React.ReactNode }) => {
       className={[inter.variable, theme.className].filter(Boolean).join(' ')}
       {...(theme['data-theme'] ? { 'data-theme': theme['data-theme'] } : {})}
     >
-      <body>
+      <body suppressHydrationWarning>
         <a
           href="#main"
           className="skip-link bg-surface text-fg rounded-control border-line shadow-raised border px-3 py-2 text-sm font-medium"
